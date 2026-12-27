@@ -45,4 +45,8 @@ public class CardProspector : Card
             }
         }
     }
+
+    public override void OnMouseUpAsButton() {
+        Prospector.CARD_CLICKED(this);
+    }
 }

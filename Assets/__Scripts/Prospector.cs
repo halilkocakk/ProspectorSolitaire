@@ -1,11 +1,15 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 [RequireComponent(typeof(Deck))]
 [RequireComponent(typeof(JsonParseLayout))]
 public class Prospector : MonoBehaviour
 {
     private static Prospector S;
+
+    [Header("Inscribed")]
+    public float roundDelay = 2f;
 
     [Header("Dynamic")]
     public List<CardProspector> drawPile =
@@ -285,6 +289,74 @@ public class Prospector : MonoBehaviour
                 -10 * i
             );
         }
+    }
+
+    public void SetMineFaceUps() {
+        CardProspector coverCP;
+        foreach (CardProspector cp in mine) {
+            bool faceUp = true;
+            foreach (int coverID in cp.layoutSlot.hiddenBy) {
+                if (mineIdToCardDict.TryGetValue(coverID, out coverCP) &&
+                    coverCP.state == eCardState.mine) {
+                    faceUp = false;
+                }
+            }
+            cp.faceUp = faceUp;
+            cp.GetComponent<Collider2D>().enabled = faceUp;
+        }
+    }
+
+    void CheckForGameOver() {
+        if (mine.Count == 0) {
+            GameOver(true);
+            return;
+        }
+
+        if (drawPile.Count > 0) return;
+
+        foreach (CardProspector cp in mine) {
+            if (target.AdjacentTo(cp)) return;
+        }
+
+        GameOver(false);
+    }
+
+    void GameOver(bool won) {
+        if (won) {
+            Debug.Log("Game Over. You won! :)");
+        } else {
+            Debug.Log("Game Over. You Lost. :(");
+        }
+
+        CardSpritesSO.RESET();
+        Invoke("ReloadLevel", roundDelay);
+    }
+
+    void ReloadLevel() {
+        SceneManager.LoadScene("__Prospector_Scene_0");
+    }
+
+    public static void CARD_CLICKED(CardProspector cp) {
+        switch (cp.state) {
+            case eCardState.target:
+                break;
+            case eCardState.drawpile:
+                S.MoveToTarget(S.Draw());
+                S.UpdateDrawPile();
+                break;
+            case eCardState.mine:
+                bool validMatch = true;
+                if (!cp.faceUp) validMatch = false;
+                if (!cp.AdjacentTo(S.target)) validMatch = false;
+
+                if (validMatch) {
+                    S.MoveToTarget(cp);
+                    S.SetMineFaceUps();
+                }
+                break;
+        }
+
+        S.CheckForGameOver();
     }
 
     void OnDestroy()
