@@ -4,6 +4,7 @@ using UnityEngine;
 [RequireComponent(typeof(JsonParseDeck))]
 public class Deck : MonoBehaviour {
     [Header("Inscribed")]
+    public CardSpritesSO cardSprites;
     public GameObject prefabCard;
     public GameObject prefabSprite;
     public bool startFaceUp = true;
@@ -15,12 +16,14 @@ public class Deck : MonoBehaviour {
     public static GameObject SPRITE_PREFAB { get; private set; }
 
     void Start() {
+        if (GetComponent<Prospector>() != null) return;
         InitDeck();
         Shuffle(ref cards);
     }
 
     public void InitDeck() {
         SPRITE_PREFAB = prefabSprite;
+        if (cardSprites != null) cardSprites.Init();
 
         if (deckAnchor == null) {
             deckAnchor = new GameObject("_Deck").transform;
@@ -44,6 +47,7 @@ public class Deck : MonoBehaviour {
         GameObject go = Instantiate(prefabCard, deckAnchor);
         Card card = go.GetComponent<Card>();
         card.Init(suit, rank, startFaceUp);
+        if (cardSprites != null) card.BuildVisuals(cardSprites, startFaceUp);
         return card;
     }
 

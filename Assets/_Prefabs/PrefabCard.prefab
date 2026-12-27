@@ -103,9 +103,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 7203658406538098237}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 700ce678371624beeb4e75611665c055, type: 3}
+  m_Script: {fileID: 11500000, guid: 292a36d4fbea0694687826ce609e4d74, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Card
+  m_EditorClassIdentifier: Assembly-CSharp::CardProspector
 --- !u!61 &6790524442112182054
 BoxCollider2D:
   m_ObjectHideFlags: 0
