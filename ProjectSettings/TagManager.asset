@@ -41,3 +41,24 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: Row0
+    uniqueID: 720001
+    locked: 0
+  - name: Row1
+    uniqueID: 720002
+    locked: 0
+  - name: Row2
+    uniqueID: 720003
+    locked: 0
+  - name: Row3
+    uniqueID: 720004
+    locked: 0
+  - name: Draw
+    uniqueID: 720005
+    locked: 0
+  - name: Discard
+    uniqueID: 720006
+    locked: 0
+  - name: Target
+    uniqueID: 720007
+    locked: 0

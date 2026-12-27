@@ -33,7 +33,7 @@ public class JsonLayoutSlot : ISerializationCallbackReceiver {
     /// </summary>
     public void OnAfterDeserialize() {
         hiddenBy = new List<int>();
-        if (hiddenByString.Length == 0) return;
+        if (string.IsNullOrEmpty(hiddenByString)) return;
 
         string[] bits = hiddenByString.Split(',');
         for (int i = 0; i < bits.Length; i++) {
