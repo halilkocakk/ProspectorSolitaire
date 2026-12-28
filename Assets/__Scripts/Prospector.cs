@@ -26,6 +26,9 @@ public class Prospector : MonoBehaviour
     public CardProspector target;
 
     private Deck deck;
+    private ScoreManager scoreManager;
+    [SerializeField] private ScoreBoard scoreBoard;
+    private bool roundEnded = false;
     private JsonLayout jsonLayout;
     private Transform layoutAnchor;
 
@@ -35,6 +38,7 @@ public class Prospector : MonoBehaviour
     void Start()
     {
         S = this;
+        scoreManager = GetComponent<ScoreManager>();
 
         deck = GetComponent<Deck>();
 
@@ -349,39 +353,82 @@ public class Prospector : MonoBehaviour
         GameOver(false);
     }
 
-    void GameOver(bool won) {
-        if (won) {
+    void GameOver(bool won)
+    {
+        if (roundEnded)
+            return;
+
+        roundEnded = true;
+
+        scoreManager.CompleteRound(won);
+
+        if (won)
+        {
             Debug.Log("Game Over. You won! :)");
-        } else {
+        }
+        else
+        {
             Debug.Log("Game Over. You Lost. :(");
         }
 
         CardSpritesSO.RESET();
-        Invoke("ReloadLevel", roundDelay);
+        Invoke(nameof(ReloadLevel), roundDelay);
     }
 
     void ReloadLevel() {
         SceneManager.LoadScene("__Prospector_Scene_0");
     }
 
-    public static void CARD_CLICKED(CardProspector cp) {
-        switch (cp.state) {
+    public static void CARD_CLICKED(CardProspector cp)
+    {
+        if (S == null || S.roundEnded || cp == null)
+            return;
+
+        switch (cp.state)
+        {
             case eCardState.target:
-                break;
+                return;
+
             case eCardState.drawpile:
-                S.MoveToTarget(S.Draw());
+                CardProspector drawn = S.Draw();
+
+                if (drawn == null)
+                    return;
+
+                S.scoreManager.EndRun();
+                S.MoveToTarget(drawn);
                 S.UpdateDrawPile();
                 break;
-            case eCardState.mine:
-                bool validMatch = true;
-                if (!cp.faceUp) validMatch = false;
-                if (!cp.AdjacentTo(S.target)) validMatch = false;
 
-                if (validMatch) {
-                    S.MoveToTarget(cp);
-                    S.SetMineFaceUps();
+            case eCardState.mine:
+                if (!cp.faceUp || S.target == null)
+                    return;
+
+                if (!cp.AdjacentTo(S.target))
+                    return;
+
+                ScoreCardType scoreType = ScoreCardType.Normal;
+
+                if (cp.cardType == eCardType.silver)
+                    scoreType = ScoreCardType.Silver;
+
+                if (cp.cardType == eCardType.gold)
+                    scoreType = ScoreCardType.Gold;
+                if (S.scoreBoard != null)
+                {
+                    S.scoreBoard.SetRunOrigin(
+                        cp.transform.position,
+                        S.GetComponent<Camera>()
+                    );
                 }
+                S.scoreManager.RegisterCard(scoreType);
+
+                S.MoveToTarget(cp);
+                S.SetMineFaceUps();
                 break;
+
+            default:
+                return;
         }
 
         S.CheckForGameOver();
