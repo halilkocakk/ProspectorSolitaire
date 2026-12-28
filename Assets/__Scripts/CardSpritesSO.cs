@@ -12,6 +12,8 @@ public class CardSpritesSO : ScriptableObject
     public Sprite cardBackGold;
     public Sprite cardFront;
     public Sprite cardFrontGold;
+    public Sprite cardBackSilver;
+    public Sprite cardFrontSilver;
 
     [Header("Suits")]
     public Sprite suitClub;
@@ -64,6 +66,11 @@ public class CardSpritesSO : ScriptableObject
     {
         get { return S.cardBack; }
     }
+
+    public static Sprite FRONT_GOLD { get { return S.cardFrontGold; } }
+    public static Sprite BACK_GOLD { get { return S.cardBackGold; } }
+    public static Sprite FRONT_SILVER { get { return S.cardFrontSilver; } }
+    public static Sprite BACK_SILVER { get { return S.cardBackSilver; } }
 
     public static void RESET()
     {

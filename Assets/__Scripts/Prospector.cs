@@ -1,11 +1,17 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 [RequireComponent(typeof(Deck))]
 [RequireComponent(typeof(JsonParseLayout))]
 public class Prospector : MonoBehaviour
 {
     private static Prospector S;
+
+    [Header("Inscribed")]
+    public float roundDelay = 2f;
+    public List<float> silverCardChances = new List<float> { 1f, 1f, 0.5f, 0.25f, 0.125f };
+    public List<float> goldCardChances = new List<float> { 1f, 1f, 0.5f, 0.25f, 0.125f };
 
     [Header("Dynamic")]
     public List<CardProspector> drawPile =
@@ -99,6 +105,8 @@ public class Prospector : MonoBehaviour
         mine.Clear();
         mineIdToCardDict.Clear();
 
+        List<CardProspector> potentialSpecialCards = new List<CardProspector>();
+
         foreach (JsonLayoutSlot slot in jsonLayout.slots)
         {
             CardProspector cp = Draw();
@@ -138,11 +146,35 @@ public class Prospector : MonoBehaviour
             );
 
             mine.Add(cp);
+            potentialSpecialCards.Add(cp);
 
             mineIdToCardDict.Add(slot.id, cp);
         }
 
         AssignHiddenCards();
+        AssignSpecialCards(potentialSpecialCards);
+    }
+
+    void AssignSpecialCards(List<CardProspector> potentialSpecialCards) {
+        float rand = Random.value;
+        foreach (float chance in silverCardChances) {
+            if (rand <= chance && potentialSpecialCards.Count > 0) {
+                int ndx = Random.Range(0, potentialSpecialCards.Count);
+                CardProspector cp = potentialSpecialCards[ndx];
+                potentialSpecialCards.RemoveAt(ndx);
+                cp.ConvertToSilver();
+            }
+        }
+
+        rand = Random.value;
+        foreach (float chance in goldCardChances) {
+            if (rand <= chance && potentialSpecialCards.Count > 0) {
+                int ndx = Random.Range(0, potentialSpecialCards.Count);
+                CardProspector cp = potentialSpecialCards[ndx];
+                potentialSpecialCards.RemoveAt(ndx);
+                cp.ConvertToGold();
+            }
+        }
     }
 
     void AssignHiddenCards()
@@ -285,6 +317,74 @@ public class Prospector : MonoBehaviour
                 -10 * i
             );
         }
+    }
+
+    public void SetMineFaceUps() {
+        CardProspector coverCP;
+        foreach (CardProspector cp in mine) {
+            bool faceUp = true;
+            foreach (int coverID in cp.layoutSlot.hiddenBy) {
+                if (mineIdToCardDict.TryGetValue(coverID, out coverCP) &&
+                    coverCP.state == eCardState.mine) {
+                    faceUp = false;
+                }
+            }
+            cp.faceUp = faceUp;
+            cp.GetComponent<Collider2D>().enabled = faceUp;
+        }
+    }
+
+    void CheckForGameOver() {
+        if (mine.Count == 0) {
+            GameOver(true);
+            return;
+        }
+
+        if (drawPile.Count > 0) return;
+
+        foreach (CardProspector cp in mine) {
+            if (target.AdjacentTo(cp)) return;
+        }
+
+        GameOver(false);
+    }
+
+    void GameOver(bool won) {
+        if (won) {
+            Debug.Log("Game Over. You won! :)");
+        } else {
+            Debug.Log("Game Over. You Lost. :(");
+        }
+
+        CardSpritesSO.RESET();
+        Invoke("ReloadLevel", roundDelay);
+    }
+
+    void ReloadLevel() {
+        SceneManager.LoadScene("__Prospector_Scene_0");
+    }
+
+    public static void CARD_CLICKED(CardProspector cp) {
+        switch (cp.state) {
+            case eCardState.target:
+                break;
+            case eCardState.drawpile:
+                S.MoveToTarget(S.Draw());
+                S.UpdateDrawPile();
+                break;
+            case eCardState.mine:
+                bool validMatch = true;
+                if (!cp.faceUp) validMatch = false;
+                if (!cp.AdjacentTo(S.target)) validMatch = false;
+
+                if (validMatch) {
+                    S.MoveToTarget(cp);
+                    S.SetMineFaceUps();
+                }
+                break;
+        }
+
+        S.CheckForGameOver();
     }
 
     void OnDestroy()
