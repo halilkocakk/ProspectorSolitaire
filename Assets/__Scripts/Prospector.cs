@@ -10,6 +10,8 @@ public class Prospector : MonoBehaviour
 
     [Header("Inscribed")]
     public float roundDelay = 2f;
+    public List<float> silverCardChances = new List<float> { 1f, 1f, 0.5f, 0.25f, 0.125f };
+    public List<float> goldCardChances = new List<float> { 1f, 1f, 0.5f, 0.25f, 0.125f };
 
     [Header("Dynamic")]
     public List<CardProspector> drawPile =
@@ -103,6 +105,8 @@ public class Prospector : MonoBehaviour
         mine.Clear();
         mineIdToCardDict.Clear();
 
+        List<CardProspector> potentialSpecialCards = new List<CardProspector>();
+
         foreach (JsonLayoutSlot slot in jsonLayout.slots)
         {
             CardProspector cp = Draw();
@@ -142,11 +146,35 @@ public class Prospector : MonoBehaviour
             );
 
             mine.Add(cp);
+            potentialSpecialCards.Add(cp);
 
             mineIdToCardDict.Add(slot.id, cp);
         }
 
         AssignHiddenCards();
+        AssignSpecialCards(potentialSpecialCards);
+    }
+
+    void AssignSpecialCards(List<CardProspector> potentialSpecialCards) {
+        float rand = Random.value;
+        foreach (float chance in silverCardChances) {
+            if (rand <= chance && potentialSpecialCards.Count > 0) {
+                int ndx = Random.Range(0, potentialSpecialCards.Count);
+                CardProspector cp = potentialSpecialCards[ndx];
+                potentialSpecialCards.RemoveAt(ndx);
+                cp.ConvertToSilver();
+            }
+        }
+
+        rand = Random.value;
+        foreach (float chance in goldCardChances) {
+            if (rand <= chance && potentialSpecialCards.Count > 0) {
+                int ndx = Random.Range(0, potentialSpecialCards.Count);
+                CardProspector cp = potentialSpecialCards[ndx];
+                potentialSpecialCards.RemoveAt(ndx);
+                cp.ConvertToGold();
+            }
+        }
     }
 
     void AssignHiddenCards()
