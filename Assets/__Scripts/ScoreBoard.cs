@@ -108,4 +108,36 @@ public class ScoreBoard : MonoBehaviour
 
         activeRun = null;
     }
+    public void SetRunOrigin(Vector3 worldPosition, Camera gameCamera)
+    {
+        if (floatingScoreParent == null)
+            return;
+
+        Vector2 screenPosition =
+            RectTransformUtility.WorldToScreenPoint(
+                gameCamera, worldPosition
+            );
+
+        Canvas canvas = floatingScoreParent.GetComponentInParent<Canvas>();
+
+        Camera uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay
+            ? null
+            : canvas.worldCamera;
+
+        if (RectTransformUtility.ScreenPointToLocalPointInRectangle(
+            floatingScoreParent,
+            screenPosition,
+            uiCamera,
+            out Vector2 localPosition))
+        {
+            runPosition = new Vector3(
+                localPosition.x,
+                localPosition.y + 35f,
+                0
+            );
+
+            if (activeRun != null)
+                activeRun.transform.localPosition = runPosition;
+        }
+    }
 }
