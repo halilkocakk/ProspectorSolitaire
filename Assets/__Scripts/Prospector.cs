@@ -365,11 +365,15 @@ public class Prospector : MonoBehaviour
         if (won)
         {
             Debug.Log("Game Over. You won! :)");
+            AudioManager.PLAY_WIN();
         }
         else
         {
             Debug.Log("Game Over. You Lost. :(");
+            AudioManager.PLAY_LOSE();
         }
+
+        UITextManager.GAME_OVER_UI(won);
 
         CardSpritesSO.RESET();
         Invoke(nameof(ReloadLevel), roundDelay);
@@ -398,6 +402,7 @@ public class Prospector : MonoBehaviour
                 S.scoreManager.EndRun();
                 S.MoveToTarget(drawn);
                 S.UpdateDrawPile();
+                AudioManager.PLAY_CARD_DRAW();
                 break;
 
             case eCardState.mine:
@@ -425,6 +430,7 @@ public class Prospector : MonoBehaviour
 
                 S.MoveToTarget(cp);
                 S.SetMineFaceUps();
+                AudioManager.PLAY_CARD_CLICK();
                 break;
 
             default:
